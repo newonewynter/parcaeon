@@ -122,13 +122,13 @@
   .reveal .big.en{font-family:var(--en);font-weight:400;font-size:clamp(1.15rem,2.3vw,1.9rem);line-height:1.45;letter-spacing:-.01em;margin-top:clamp(28px,4vw,48px);max-width:30em}
   .reveal .w{color:rgba(238,232,225,.16)}
   /* activities */
-  .acts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}
+  .acts{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:10px}
   .act{display:flex;flex-direction:column;padding:clamp(24px,2.8vw,34px);text-decoration:none;color:var(--ink)}
   .act .no{font-family:var(--en);font-size:12.5px;letter-spacing:.12em;color:var(--rose)}
   .act h3{font-size:clamp(1.25rem,2.1vw,1.6rem);margin:10px 0 2px}
   .act .en-line{margin:0 0 12px}
   .act p{font-size:14px;color:var(--ink-2)}
-  .act .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .act .top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
   .act img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:20px}
   .act .more{margin-top:auto;padding-top:20px;font-weight:600;font-size:14px;display:inline-flex;gap:8px;align-items:center}
   .act .more svg{width:18px;height:12px;transition:transform .25s}
@@ -406,7 +406,7 @@
     .m-only{display:block;float:right;width:96px;margin:0 0 10px 14px}
     nav{display:none}
     .duo,.prog{grid-template-columns:1fr}
-    .acts{grid-template-columns:1fr 1fr} .acts .lead-act{grid-column:1/-1}
+    .acts{grid-template-columns:1fr 1fr} .acts > :last-child{grid-column:1/-1}
     .stats{grid-template-columns:1fr 1fr}
     .grid3,.types{grid-template-columns:1fr 1fr}
     .pm-head{grid-template-columns:1fr} .pm-head .poster{max-width:320px}
@@ -501,7 +501,7 @@
       </a>
       <a class="panel cream act" href="#docent">
         <img src="img/act2.webp" alt="제4회 칠곡트랜스미디어축제에서 주민 도슨트가 작품을 해설하는 모습" loading="lazy">
-        <span class="no">ACTIVITY 02</span>
+        <div class="top"><span class="no">ACTIVITY 02</span></div>
         <h3>도슨트 교육</h3>
         <span class="en-line">Docent education</span>
         <p>작품을 해설하고 말로 전하는 '능력'을 기르는 실무 중심 도슨트 교육. 미술사부터 동시대미술, 스크립트와 스피치까지 배웁니다.</p>
