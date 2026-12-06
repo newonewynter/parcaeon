@@ -66,6 +66,8 @@
   .layer{position:absolute;top:0;left:0;transform-origin:0 0;opacity:0;transition:opacity .8s ease}
   .layer.on{opacity:1}
   .layer img{width:1920px;height:1080px;max-width:none;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .layer video{position:absolute;top:0;left:0;width:1920px;height:1080px;max-width:none;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .5s ease}
+  .layer video.on{opacity:1}
   .ov{position:absolute;z-index:3}
   .toplogo{left:50%;top:27%;transform:translate(-50%,-50%);height:clamp(40px,14vw,190px);width:auto;max-width:80vw;object-fit:contain;
     pointer-events:none;filter:drop-shadow(0 3px 16px rgba(40,30,20,.35))}
@@ -952,10 +954,30 @@
 
   function onReady(){ ready=true; layer.classList.add('on'); }
   if(scene.complete && scene.naturalWidth) onReady(); else scene.addEventListener('load', onReady, {once:true});
+  /* The moving scene is a real video (smooth 24fps, decoded by the phone's video chip). If a video can't play here
+     (low-power mode, a sandbox that blocks .mp4 links), fall back to the animated image. */
+  var vid=null, usedAnim=false;
+  function useAnim(){
+    if(usedAnim) return; usedAnim=true;
+    if(vid){ vid.removeAttribute('src'); vid.load(); vid.remove(); vid=null; }
+    var anim=new Image(); anim.onload=function(){ scene.src=anim.src; }; anim.src='scene_anim.webp';
+  }
   if(!reduce){
-    var anim=new Image();
-    anim.onload=function(){ scene.src=anim.src; };
-    anim.src='scene_anim.webp';
+    vid=document.createElement('video');
+    vid.muted=true; vid.defaultMuted=true; vid.loop=true; vid.playsInline=true; vid.autoplay=true; vid.preload='auto';
+    vid.setAttribute('muted',''); vid.setAttribute('playsinline',''); vid.setAttribute('webkit-playsinline',''); vid.setAttribute('aria-hidden','true');
+    vid.width=1920; vid.height=1080;
+    var triedBlob=false, playing=false;
+    vid.addEventListener('playing', function(){ if(!playing){ playing=true; vid.classList.add('on'); } });
+    function kick(){ if(!vid) return; var pr=vid.play(); if(pr && pr.catch) pr.catch(function(e){ if(e && e.name==='NotAllowedError') useAnim(); }); }
+    function viaBlob(){                       // some hosts refuse an .mp4 link as media but allow our own blob
+      if(triedBlob || !vid) return useAnim(); triedBlob=true;
+      fetch('scene.mp4').then(function(r){ if(!r.ok) throw 0; return r.blob(); })
+        .then(function(b){ if(!vid) return; vid.src=URL.createObjectURL(b); kick(); }, useAnim);
+    }
+    vid.addEventListener('error', viaBlob);
+    vid.src='scene.mp4'; layer.appendChild(vid); kick();
+    setTimeout(function(){ if(!playing && vid && vid.readyState>=2) kick(); if(!playing && vid && triedBlob) useAnim(); }, 6000);
   }
 
   function draw(){
@@ -981,7 +1003,8 @@
   }
   function start(){ if(!running){ running=true; last=performance.now(); requestAnimationFrame(frame); } }
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(en){ visible=en[0].isIntersecting; if(visible) start(); }).observe(stage);
+    new IntersectionObserver(function(en){ visible=en[0].isIntersecting; if(visible) start();
+      if(vid && playing){ if(visible){ var pr=vid.play(); if(pr && pr.catch) pr.catch(function(){}); } else vid.pause(); } }).observe(stage);
   }
   start();
 
